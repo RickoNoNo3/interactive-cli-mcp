@@ -1,11 +1,11 @@
 {
-  "name": "interactive-cli-mcp",
+  "name": "interactive-cli-mcp-v2",
   "version": "1.1.0",
   "description": "MCP server that gives AI coding agents (Claude Code, Cursor, etc.) the ability to interact with interactive CLI processes via PTY — answering prompts, navigating menus, and controlling TUI applications.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "interactive-cli-mcp": "dist/index.js"
+    "interactive-cli-mcp-v2": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -28,7 +28,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ohernandezdev/interactive-cli.git"
+    "url": "git+https://github.com/RickoNoNo3/interactive-cli-mcp.git"
   },
   "files": [
     "dist",

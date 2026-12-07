@@ -1,4 +1,4 @@
-# interactive-cli
+# interactive-cli-mcp-v2
 
 MCP server that lets AI coding agents interact with interactive CLI processes. Uses a real PTY + [xterm headless](https://www.npmjs.com/package/@xterm/headless) to render terminal output as clean text — no ANSI escape soup.
 
@@ -17,35 +17,18 @@ This MCP server bridges that gap — spawn the process, read the screen, send ke
 
 ## Quick Start
 
+### Build from Source
+
+```bash
+git clone https://github.com/RickoNoNo3/interactive-cli-mcp.git
+cd interactive-cli-mcp
+npm ci && npm run build
+```
+
 ### Claude Code
 
 ```bash
-claude mcp add-json interactive-cli '{"command":"npx","args":["-y","interactive-cli-mcp"]}'
-```
-
-Or add to `~/.claude/settings.json` manually:
-
-```json
-{
-  "mcpServers": {
-    "interactive-cli": {
-      "command": "npx",
-      "args": ["-y", "interactive-cli-mcp"]
-    }
-  }
-}
-```
-
-### From Source
-
-```bash
-git clone https://github.com/ohernandezdev/interactive-cli.git
-cd interactive-cli
-npm install && npm run build
-```
-
-```bash
-claude mcp add-json interactive-cli '{"command":"node","args":["/absolute/path/to/interactive-cli/dist/index.js"]}'
+claude mcp add-json interactive-cli '{"command":"node","args":["/absolute/path/to/interactive-cli-mcp/dist/index.js"]}'
 ```
 
 ### Other MCP Clients
@@ -54,7 +37,7 @@ Point your client's MCP config at:
 
 ```
 command: node
-args: ["/path/to/interactive-cli/dist/index.js"]
+args: ["/path/to/interactive-cli-mcp/dist/index.js"]
 transport: stdio
 ```
 
@@ -114,11 +97,14 @@ spawn({
   env: { "NODE_ENV": "production" }, // optional extra env vars
   cols: 120,                         // terminal width (default 120)
   rows: 30,                          // terminal height (default 30)
-  waitMs: 3000,                      // ms to wait for initial output (default 2000)
+  waitMs: 3000,                      // maximum wait in ms (default 2000)
 })
 ```
 
 Commands run through your shell (`$SHELL` or `/bin/zsh`), so pipes, redirects, and builtins work.
+`spawn` returns early if the process exits. If it is still running when `waitMs`
+elapses, `spawn` returns `timedOut: true`, the session ID, and the current screen.
+The process keeps running in that session.
 
 ### `send_input`
 

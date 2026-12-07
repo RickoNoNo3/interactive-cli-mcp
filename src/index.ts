@@ -147,7 +147,7 @@ TUI menus, prompts, progress bars, and selections properly rendered.`,
     env: z.record(z.string(), z.string()).optional().describe("Extra environment variables to merge with current env"),
     cols: z.number().optional().describe("Terminal width in columns (default 120)"),
     rows: z.number().optional().describe("Terminal height in rows (default 30)"),
-    waitMs: z.number().optional().describe("Ms to wait for initial output before returning (default 2000). Use higher values for slow-starting processes."),
+    waitMs: z.number().optional().describe("Maximum wait in ms before returning the session and current screen (default 2000). Returns sooner if the process exits."),
   },
   // Annotations: spawn is destructive (creates processes), not read-only, not idempotent
   { destructiveHint: true, readOnlyHint: false, openWorldHint: true, title: "Spawn Interactive Process" },
@@ -185,14 +185,22 @@ TUI menus, prompts, progress bars, and selections properly rendered.`,
       terminal.write(data);
     });
 
-    ptyProcess.onExit(({ exitCode }) => {
-      session.alive = false;
-      session.exitCode = exitCode;
-      session.lastActivity = Date.now();
-    });
-
     sessions.set(id, session);
-    await wait(waitMs ?? DEFAULT_WAIT_MS);
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, waitMs ?? DEFAULT_WAIT_MS);
+
+      ptyProcess.onExit(({ exitCode }) => {
+        session.alive = false;
+        session.exitCode = exitCode;
+        session.lastActivity = Date.now();
+
+        // Flush queued terminal output before returning an early exit.
+        terminal.write("", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    });
 
     const screen = renderScreen(terminal);
     session.buffer = "";
@@ -201,6 +209,7 @@ TUI menus, prompts, progress bars, and selections properly rendered.`,
       sessionId: id,
       alive: session.alive,
       exitCode: session.exitCode,
+      timedOut: session.alive,
       command,
       cwd: resolvedCwd,
       size: `${c}x${r}`,
