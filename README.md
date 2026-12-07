@@ -17,6 +17,24 @@ This MCP server bridges that gap — spawn the process, read the screen, send ke
 
 ## Quick Start
 
+### Run with npm
+
+Use `npx -y interactive-cli-mcp-v2` as your MCP client's stdio command.
+For example, in OpenCode's `opencode.jsonc`:
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "interactive": {
+        "type": "local",
+        "command": ["npx", "-y", "interactive-cli-mcp-v2"]
+      }
+    }
+  }
+}
+```
+
 ### Build from Source
 
 ```bash
